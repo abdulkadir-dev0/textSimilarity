@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kur'an Benzerlik Analizi | Antigravity</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Vis.js Network -->
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <!-- HTML2PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-bg: #f1f5f9; /* Slate-100 */
+            --sidebar-bg: #ffffff;
+            --accent-color: #065F46;
+            --text-main: #1e293b; /* Slate-800 */
+            --highlight: #D4AF37;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid #e2e8f0;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .nav-link {
+            padding: 0.8rem 1.2rem;
+            color: #475569; /* slate-600 */
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            border-radius: 10px !important;
+            margin: 6px 16px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-color);
+            background-color: rgba(6, 95, 70, 0.05);
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            color: #ffffff !important;
+            background-color: var(--accent-color) !important;
+            box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
+            border-right: none !important;
+        }
+
+        .islamic-pattern-bg {
+            position: relative;
+            z-index: 1;
+        }
+
+        .islamic-pattern-bg::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H20v-1.5zM0 20h2v20H0V20zm4 0h2v20H4V20zm4 0h2v20H8V20zm4 0h2v20h-2V20zm4 0h2v20h-2V20zm4 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2z' fill='%23c9a063' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.05;
+            z-index: -1;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        .text-primary,
+        .text-info {
+            color: var(--accent-color) !important;
+        }
+
+        .bg-primary {
+            background-color: var(--accent-color) !important;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #164024;
+            border-color: #164024;
+        }
+
+        .text-warning {
+            color: var(--highlight) !important;
+        }
+
+        /* Main Content */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        /* Header */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Cards */
+        .stat-card {
+            background-color: #ffffff !important;
+            border: 1px solid rgba(226, 232, 240, 0.8) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.01) !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02) !important;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .bg-gradient-blue {
+            background: linear-gradient(135deg, var(--accent-color), #2d6a4f);
+            color: white;
+            border: none;
+        }
+
+        .bg-gradient-purple {
+            background: linear-gradient(135deg, #1a7b8c, #319ba8);
+            color: white;
+            border: none;
+        }
+
+        .bg-gradient-green {
+            background: linear-gradient(135deg, var(--highlight), #d4af37);
+            color: white;
+            border: none;
+        }
+
+        .viz-area {
+            width: 100%;
+            height: 600px;
+            display: block;
+            background: #ffffff;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 991.98px) {
+            #sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
+
+            #main-content {
+                margin-left: 0;
+            }
+
+            #sidebar.active {
+                margin-left: 0;
+            }
+        }
+
+        /* Global Border Radius and Typography updates for SaaS style */
+        .form-select, .form-control, .btn, .card, .offcanvas, .modal-content {
+            border-radius: 12px !important;
+        }
+        
+        /* Modern DataTables and General Table Styling */
+        .table {
+            border-collapse: separate !important;
+            border-spacing: 0 8px !important;
+            margin-top: 8px !important;
+            margin-bottom: 8px !important;
+        }
+        .table thead th {
+            border: none !important;
+            color: #64748b !important;
+            font-weight: 600 !important;
+            font-size: 0.85rem !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            padding: 12px 16px !important;
+        }
+        .table tbody tr {
+            background-color: #ffffff !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            border-radius: 10px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .table tbody tr:hover {
+            background-color: #f8fafc !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+            transform: translateY(-2px);
+        }
+        .table tbody td {
+            border: none !important;
+            padding: 14px 16px !important;
+            color: #334155 !important;
+            font-size: 0.95rem;
+        }
+        .table tbody td:first-child {
+            border-top-left-radius: 10px !important;
+            border-bottom-left-radius: 10px !important;
+        }
+        .table tbody td:last-child {
+            border-top-right-radius: 10px !important;
+            border-bottom-right-radius: 10px !important;
+        }
+        
+        /* DataTables Search Input & Select Focus Animation */
+        .dataTables_filter input {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px !important;
+            padding: 6px 14px !important;
+            outline: none;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #ffffff;
+        }
+        .dataTables_filter input:focus {
+            border-color: var(--accent-color) !important;
+            box-shadow: 0 0 0 4px rgba(6, 95, 70, 0.15) !important;
+            transform: scale(1.03);
+        }
+        .dataTables_length select {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px !important;
+            padding: 6px 12px !important;
+            outline: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .dataTables_length select:focus {
+            border-color: var(--accent-color) !important;
+            box-shadow: 0 0 0 4px rgba(6, 95, 70, 0.15) !important;
+        }
+
+        /* Pagination Button Spacing and Aesthetics */
+        .pagination {
+            gap: 6px !important;
+            margin-top: 15px !important;
+        }
+        .pagination .page-item .page-link {
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 8px !important;
+            color: #475569 !important;
+            padding: 8px 14px !important;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: var(--accent-color) !important;
+            border-color: var(--accent-color) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(6, 95, 70, 0.2) !important;
+        }
+        .pagination .page-item .page-link:hover {
+            background-color: rgba(6, 95, 70, 0.08) !important;
+            border-color: var(--accent-color) !important;
+            color: var(--accent-color) !important;
+            transform: translateY(-1px);
+        }
+
+        /* Collapsible Sidebar Styles */
+        body.sidebar-collapsed #sidebar {
+            width: 80px;
+        }
+        body.sidebar-collapsed #main-content {
+            margin-left: 80px;
+        }
+        body.sidebar-collapsed .sidebar-header {
+            justify-content: center !important;
+            padding: 2rem 0.5rem;
+        }
+        body.sidebar-collapsed .sidebar-title {
+            display: none !important;
+        }
+        body.sidebar-collapsed #sidebar-logo {
+            margin-right: 0 !important;
+        }
+        body.sidebar-collapsed .nav-link span {
+            display: none !important;
+        }
+        body.sidebar-collapsed .nav-link {
+            justify-content: center;
+            margin: 6px 10px;
+            padding: 0.8rem 0;
+        }
+        body.sidebar-collapsed .nav-link i {
+            margin-right: 0;
+            font-size: 1.4rem;
+        }
+        body.sidebar-collapsed .sidebar-toggle-btn {
+            display: none !important;
+        }
+        .sidebar-toggle-btn {
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+        .sidebar-header:hover .sidebar-toggle-btn {
+            color: var(--accent-color) !important;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header islamic-pattern-bg d-flex align-items-center justify-content-between" style="cursor: pointer;" id="sidebar-header-toggle">
+            <div class="d-flex align-items-center logo-title-container">
+                <!-- Islamic Rub el Hizb 8-pointed star SVG Logo with Crescent-Star (width: 60px, Green/Gold theme) -->
+                <svg width="60" height="60" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2 flex-shrink-0" id="sidebar-logo">
+                    <!-- Square 1 -->
+                    <rect x="8.5" y="8.5" width="19" height="19" rx="2" stroke="#d4af37" stroke-width="2" fill="none" />
+                    <!-- Square 2 (rotated 45deg about center (18, 18)) -->
+                    <rect x="8.5" y="8.5" width="19" height="19" rx="2" stroke="#d4af37" stroke-width="2" fill="none" transform="rotate(45 18 18)" />
+                    <!-- Inner circle medallion in brand green -->
+                    <circle cx="18" cy="18" r="6.5" fill="#065F46" />
+                    <!-- White Crescent -->
+                    <path d="M17.5 14.5C15.57 14.5 14 16.07 14 18C14 19.93 15.57 21.5 17.5 21.5C18.42 21.5 19.26 21.14 19.88 20.56C18.66 20.78 17.2 19.94 17.2 18C17.2 16.06 18.66 15.22 19.88 15.44C19.26 14.86 18.42 14.5 17.5 14.5Z" fill="#ffffff" />
+                    <!-- White Star -->
+                    <path d="M21 16.8L21.3 17.7H22.2L21.5 18.2L21.7 19.1L21 18.6L20.3 19.1L20.5 18.2L19.8 17.7H20.7L21 16.8Z" fill="#ffffff" />
+                </svg>
+                <h6 class="mb-0 fw-bold text-wrap sidebar-title" style="color: var(--accent-color); font-size: 0.95rem; letter-spacing: 0.05em; line-height: 1.2;">KUR'AN BENZERLİK ANALİZİ</h6>
+            </div>
+            <!-- Hamburger button toggle inside sidebar -->
+            <button id="sidebar-toggle" class="btn btn-link p-0 text-dark border-0 ms-2 sidebar-toggle-btn d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+        </div>
+        <div class="nav flex-column mt-3">
+            <a id="nav-overview" class="nav-link active"><i class="bi bi-book"></i> <span>Genel Bakış</span></a>
+            <a id="nav-compare" class="nav-link"><i class="bi bi-arrows-angle-expand"></i> <span>Çeviri Kıyaslama</span></a>
+            <a id="nav-repeats" class="nav-link"><i class="bi bi-layers"></i> <span>Tekrar Eden Ayetler</span></a>
+            <a id="nav-dictionary" class="nav-link"><i class="bi bi-bar-chart-line"></i> <span>Çevirmen İstatistikleri</span></a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Header -->
+        <header class="glass-header islamic-pattern-bg d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h5 class="mb-0 fw-bold" id="page-title">Genel Bakış ve Veri Keşfi</h5>
+                    <p class="text-muted small mb-0" id="page-subtitle">Veri analizi ve benzerlik skorları</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <!-- Header content if any, left empty as requested to move filters below -->
+            </div>
+        </header>
+
+        <div id="view-overview">
+            <!-- Stats Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col">
+                    <div class="card stat-card p-3 h-100">
+                        <div class="card-icon bg-gradient-blue"><i class="bi bi-file-earmark-text"></i></div>
+                        <h6 class="text-muted small mb-1">Toplam Paragraf</h6>
+                        <h3 class="fw-bold mb-0" id="stat-paragraphs">...</h3>
+                        <div class="text-success small mt-2"><i class="bi bi-check-circle me-1"></i> <span
+                                id="stat-sentences">...</span> Cümle</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card p-3 h-100">
+                        <div class="card-icon bg-gradient-purple"><i class="bi bi-lightning"></i></div>
+                        <h6 class="text-muted small mb-1">Analiz Edilen Çiftler</h6>
+                        <h3 class="fw-bold mb-0" id="stat-similarities">...</h3>
+                        <div class="text-primary small mt-2"><i class="bi bi-info-circle me-1"></i> <span
+                                id="stat-classifications">...</span> Sınıflandırma</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card p-3 h-100 border-warning" style="border: 1px solid var(--highlight);">
+                        <div class="card-icon text-white" style="background-color: var(--highlight) !important;"><i
+                                class="bi bi-exclamation-triangle"></i></div>
+                        <h6 class="text-muted small mb-1">En İhtilaflı Sure</h6>
+                        <h5 class="fw-bold mb-0 text-truncate" id="stat-controversial-surah">...</h5>
+                        <div class="text-danger small mt-2 fw-bold" id="stat-controversial-score">...</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card p-3 h-100">
+                        <div class="card-icon bg-gradient-green"><i class="bi bi-translate"></i></div>
+                        <h6 class="text-muted small mb-1">Kayıtlı Sözlük</h6>
+                        <h3 class="fw-bold mb-0" id="stat-dictionary">...</h3>
+                        <div class="text-success small mt-2"><i class="bi bi-lightning-charge me-1"></i> <span
+                                id="stat-words">...</span> Kelime Eşsiz</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stat-card p-3 h-100">
+                        <div class="card-icon bg-info text-white"><i class="bi bi-calendar-check"></i></div>
+                        <h6 class="text-muted small mb-1">Son Güncelleme</h6>
+                        <h5 class="fw-bold mb-0" id="update-date" style="font-size: 1.1rem;">...</h5>
+                        <div class="text-muted small mt-2" id="update-time">...</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Aggregation Stats -->
+            <div class="row g-3 mb-5">
+                <div class="col-md-6">
+                    <div class="card stat-card p-4 border-start border-4 border-primary align-items-center flex-row h-100"
+                        id="container-chapter-avg" style="cursor: pointer;" data-bs-toggle="modal"
+                        data-bs-target="#infoModalChapter">
+                        <div class="card-icon bg-light text-primary mb-0 me-3" style="width: 60px; height: 60px; font-size: 1.8rem;"><i class="bi bi-collection"></i></div>
+                        <div
+                            class="flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center pe-4">
+                            <h5 class="text-muted mb-2">Sure Benzerlik Ortalaması</h5>
+                            <h2 class="fw-bold mb-0 text-primary" id="stat-chapter-avg">-</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card stat-card p-4 border-start border-4 border-success align-items-center flex-row h-100"
+                        id="container-translation-avg" style="cursor: pointer;" data-bs-toggle="modal"
+                        data-bs-target="#infoModalTranslation">
+                        <div class="card-icon bg-light text-success mb-0 me-3" style="width: 60px; height: 60px; font-size: 1.8rem;"><i class="bi bi-translate"></i></div>
+                        <div
+                            class="flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center pe-4">
+                            <h5 class="text-muted mb-2">Çeviri Benzerlik Ortalaması</h5>
+                            <h2 class="fw-bold mb-0 text-success" id="stat-translation-avg">-</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="card stat-card p-3 mb-4 d-flex flex-row flex-wrap gap-2 align-items-center"
+                style="position: sticky; top: 10px; z-index: 1020; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+
+                <!-- AI Synonym Hunter Switch Removed --> <select id="algo-select"
+                    class="form-select w-auto fw-semibold border-primary border-opacity-50">
+                    <option value="">Tüm Algoritmalar</option>
+                    <option value="BERT" selected>BERT Modeli</option>
+                    <option value="Cosine">Cosine Vector</option>
+                    <option value="Levenshtein">Levenshtein Mesafesi</option>
+                    <option value="Hierarchical">Hiyerarşik / TF-IDF</option>
+                </select>
+                <div class="vr mx-1"></div>
+                <select id="work-select" class="form-select w-auto">
+                    <option value="">Eser Seçiniz</option>
+                </select>
+                <select id="translation-select-1" class="form-select w-auto">
+                    <option value="">1. Çeviri Seçiniz</option>
+                </select>
+                <select id="translation-select-2" class="form-select w-auto">
+                    <option value="">2. Çeviri Seçiniz</option>
+                </select>
+                <select id="sure-select" class="form-select w-auto">
+                    <option value="">Sure Seçiniz</option>
+                </select>
+                <div id="surah-info-badges" class="d-flex gap-2 align-items-center ms-2"></div>
+                <div class="vr mx-1"></div>
+                <div class="d-flex align-items-center bg-light px-3 py-1.5 rounded border">
+                    <label for="threshold-input" class="form-label mb-0 me-2 small fw-bold">Eşik:</label>
+                    <input type="number" class="form-control form-control-sm text-center" id="threshold-input"
+                        min="0.50" max="1.00" step="0.01" value="0.75"
+                        style="width: 80px; font-weight: bold; color: var(--accent-color); border: 1.5px solid #cbd5e1; border-radius: 8px !important;">
+                </div>
+                <button id="filter-btn" class="btn btn-primary px-4 fw-bold shadow-sm"><i
+                        class="bi bi-play-fill me-1"></i> Çalıştır</button>
+
+                <div class="ms-auto d-flex gap-2">
+                    <button id="btn-export-csv" class="btn btn-outline-success btn-sm"><i
+                            class="bi bi-filetype-csv me-1"></i> CSV İndir</button>
+                    <button id="btn-export-png" class="btn btn-outline-primary btn-sm"><i class="bi bi-image me-1"></i>
+                        PNG Kaydet</button>
+                </div>
+            </div>
+
+            <!-- Visualization Area -->
+            <div class="row g-4 mb-5" id="viz-container-row">
+                <div class="col-lg-8">
+                    <div class="card stat-card p-0 overflow-hidden"
+                        style="height: calc(100vh - 350px); min-height: 500px;">
+                        <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-light">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Benzerlik
+                                İlişki Haritası</h6>
+                            <div class="btn-group btn-group-sm shadow-sm">
+                                <button id="btn-2d" class="btn btn-outline-dark">2D</button>
+                                <button id="btn-3d" class="btn btn-dark active">3D</button>
+                            </div>
+                        </div>
+                        <div class="viz-area border-0 rounded-0 position-relative w-100 h-100" id="viz-wrapper"
+                            style="background-color: var(--primary-bg) !important;">
+                            <div id="network-graph" class="w-100 h-100">
+                                <div class="text-center p-5">
+                                    <i class="bi bi-diagram-3" style="font-size: 4rem;"></i>
+                                    <p class="mt-3">Ağ Grafiği Yükleniyor...</p>
+                                </div>
+                            </div>
+
+                            <!-- Overlay Controls -->
+                            <button id="btn-fullscreen"
+                                class="btn btn-light btn-sm position-absolute top-0 end-0 m-3 shadow-sm border"
+                                style="z-index: 100;"><i class="bi bi-arrows-fullscreen"></i></button>
+
+                            <!-- Legend -->
+                            <div id="map-legend"
+                                class="position-absolute bottom-0 start-0 m-3 p-2 bg-white rounded shadow-sm border"
+                                style="display: none; z-index: 100; font-size: 0.85rem;">
+                                <div class="fw-bold mb-1 border-bottom pb-1">Çeviriler</div>
+                                <div class="d-flex align-items-center mb-1"><span
+                                        class="d-inline-block rounded-circle me-2 shadow-sm"
+                                        style="width: 12px; height: 12px; background-color: #3B82F6;"></span><span
+                                        id="legend-t1">Çeviri 1</span></div>
+                                <div class="d-flex align-items-center"><span
+                                        class="d-inline-block rounded-circle me-2 shadow-sm"
+                                        style="width: 12px; height: 12px; background-color: #EAB308;"></span><span
+                                        id="legend-t2">Çeviri 2</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card stat-card p-0 d-flex flex-column"
+                        style="height: calc(100vh - 350px); min-height: 500px;">
+                        <div class="p-3 border-bottom bg-light">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-trophy text-warning me-2"></i>En Yüksek Skorlar</h6>
+                        </div>
+                        <div class="flex-grow-1 overflow-auto" id="latest-list-container">
+                            <ul class="list-group list-group-flush" id="latest-list">
+                                <li class="list-group-item text-center py-5 text-muted"><i class="bi bi-search mb-3 d-block" style="font-size: 2rem; color: #ccc;"></i>Arama verisi bekleniyor...</li>
+                            </ul>
+                        </div>
+                        <div class="p-3 border-top bg-white mt-auto">
+                            <button id="btn-view-all" class="btn btn-primary w-100 btn-sm shadow-sm">Tüm Sonuçları
+                                Gör</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NER Panel Removed from here -->
+        </div>
+
+        <!-- SPA Modules -->
+        <div id="view-datatable" style="display: none;">
+            <div class="card stat-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Tüm Sonuçlar (Datatable Simülasyonu)</h5>
+                    <button id="btn-back-overview" class="btn btn-outline-primary btn-sm fw-bold shadow-sm"><i
+                            class="bi bi-arrow-left me-1"></i>Geri Dön</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tip</th>
+                                <th>Kaynak ID</th>
+                                <th>Hedef ID</th>
+                                <th>Skor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-results-tbody">
+                            <tr>
+                                <td colspan="4" class="text-center">Yükleniyor...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-compare" style="display: none;">
+            <div class="card stat-card p-4 mb-4" id="compare-main-container">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-arrows-angle-expand text-primary me-2"></i>Çeviri Kıyaslama
+                        Akademik Analizi</h5>
+                </div>
+                <p class="text-muted mb-4">İki farklı mütercimin Kuran genelindeki makro anlamsal, dizimsel ve kelime
+                    dağarcığı kıyasını ile en çok ihtilaf ettikleri noktaları inceleyin.</p>
+
+                <!-- Filter Bar -->
+                <div
+                    class="d-flex flex-wrap gap-3 align-items-end p-3 bg-light rounded shadow-sm border border-light mb-4">
+                    <div>
+                        <label class="form-label small fw-bold text-primary">1. Çevirmeni Seç</label>
+                        <select id="compare-trans-1" class="form-select border-primary" style="min-width: 200px;">
+                            <option value="" data-lang="">Seçiniz...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-bold text-primary">2. Çevirmeni Seç</label>
+                        <select id="compare-trans-2" class="form-select border-primary" style="min-width: 200px;">
+                            <option value="" data-lang="">Seçiniz...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-bold text-primary">Algoritma Seç</label>
+                        <select id="compare-algo" class="form-select border-primary" style="min-width: 180px;">
+                            <option value="BERT" selected>BERT Modeli</option>
+                            <option value="Cosine">Cosine Vector</option>
+                            <option value="Levenshtein">Levenshtein Mesafesi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="btn-compare-run" class="btn fw-bold text-white shadow-sm"
+                            style="background-color: var(--highlight); border-color: var(--highlight);"><i
+                                class="bi bi-bar-chart-fill me-2"></i>Kıyasla</button>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="row g-4" id="compare-results-area" style="display: none;">
+                    <!-- Left: Radar Chart -->
+                    <div class="col-lg-5">
+                        <div class="card stat-card p-0 d-flex flex-column"
+                            style="height: calc(100vh - 350px); min-height: 500px; border-left: 4px solid var(--accent-color) !important;">
+                            <div class="p-3 border-bottom bg-light">
+                                <h6 class="fw-bold text-primary mb-0" style="cursor: pointer;" data-bs-toggle="modal"
+                                    data-bs-target="#infoModalRadar">
+                                    <i class="bi bi-radar me-2"></i>Makro Kıyas Radarı <i
+                                        class="bi bi-info-circle ms-1"></i>
+                                </h6>
+                            </div>
+                            <div class="flex-grow-1 d-flex justify-content-center align-items-center">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Divergence Table/Accordion -->
+                    <div class="col-lg-7">
+                        <div class="card stat-card p-0 d-flex flex-column"
+                            style="height: calc(100vh - 350px); min-height: 500px; border-left: 4px solid var(--highlight) !important;">
+                            <div class="p-3 border-bottom bg-light">
+                                <h6 class="fw-bold mb-0" style="color: var(--highlight) !important;"><i
+                                        class="bi bi-exclamation-triangle-fill me-2"></i>En Çok Ters Düşülen Ayetler
+                                    (İhtilaf Analizi)</h6>
+                            </div>
+                            <div class="flex-grow-1 overflow-auto" id="divergence-list-container">
+                                <ul class="list-group list-group-flush" id="divergence-list"></ul>
+                            </div>
+                            <div class="p-3 border-top bg-white mt-auto">
+                                <button id="btn-view-all-divergence" class="btn btn-primary w-100 btn-sm shadow-sm"
+                                    style="background-color: var(--highlight); border-color: var(--highlight);">Tüm
+                                    Sonuçları Gör</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="view-all-divergence" style="display: none;">
+            <div class="card stat-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0 text-primary"><i
+                            class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Tüm İhtilaflı Ayetler</h5>
+                    <button id="btn-back-compare" class="btn fw-bold shadow-sm"
+                        style="background-color: var(--highlight); border-color: var(--highlight); color: #fff;"><i
+                            class="bi bi-arrow-left me-1"></i>Geri Dön</button>
+                </div>
+                <div class="table-responsive">
+                    <ul class="list-group list-group-flush" id="all-divergence-list">
+                        <li class="list-group-item text-center py-5 text-muted">İhtilaf verisi bekleniyor...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-repeats" style="display: none;">
+            <div class="card stat-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-layers text-primary me-2"></i>Sure-İçi Tekrar Eden Ayetler (INTRA Analizi)</h5>
+                <p class="text-muted">Bir sure içerisinde %95 ve üzeri oranda birbiriyle eşleşen, tekrarlayan ayet (nakarat) blokları listelenmiştir.</p>
+
+                <div class="d-flex flex-wrap gap-3 align-items-end p-3 bg-light rounded shadow-sm border border-light mt-3 mb-4">
+                    <div>
+                        <label class="form-label small fw-bold text-primary">Çevirmen Seç</label>
+                        <select id="repeats-trans" class="form-select border-primary" style="min-width: 200px;">
+                            <option value="">Tümü</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-bold text-primary">Sure Seç</label>
+                        <select id="repeats-sure" class="form-select border-primary" style="min-width: 200px;">
+                            <option value="">Tümü</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="btn-repeats-run" class="btn btn-primary fw-bold shadow-sm"><i class="bi bi-play-fill me-2"></i>Çalıştır</button>
+                    </div>
+                </div>
+
+                <div class="accordion mt-4" id="accordionRepeats">
+                    <div class="text-center p-5 text-muted" id="repeats-loading">
+                        <i class="bi bi-search mb-3 d-block" style="font-size: 2rem; color: #ccc;"></i>
+                        <p>Lütfen analiz yapmak için çeviri ve/veya sure seçip "Çalıştır" butonuna basınız.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-dictionary" style="display: none;">
+            <!-- Çevirmen İstatistikleri -->
+            <div class="card stat-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Çevirmen İstatistikleri</h5>
+                <p class="text-muted">Mütercimlerin toplam benzersiz kelime (sözcük dağarcığı) sayısı, sözcük yoğunluğu, ortalama ayet uzunluğu ve kullandıkları metnin arkaik (eski kelime) oranı.</p>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Çevirmen</th>
+                                <th>Benzersiz Kelime Sayısı <i class="bi bi-question-circle text-muted ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Çevirmenin kullandığı toplam farklı kelime sayısı."></i></th>
+                                <th>Sözcük Yoğunluğu (%) <i class="bi bi-question-circle text-muted ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Benzersiz kelime sayısının toplam kelime sayısına oranı. Çevirmenin kelime çeşitliliğini ve zenginliğini gösterir."></i></th>
+                                <th>Ortalama Ayet Uzunluğu <i class="bi bi-question-circle text-muted ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Kullanılan toplam kelime sayısının ayet sayısına bölümü. Ayet başına düşen ortalama kelime sayısı."></i></th>
+                                <th>Arkaik Oran (%) <i class="bi bi-question-circle text-muted ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Çeviri metninde kullanılan eski/tarihsel Türkçe kelimelerin oranını ifade eder."></i></th>
+                            </tr>
+                        </thead>
+                        <tbody id="translator-stats-tbody">
+                            <tr><td colspan="5" class="text-center text-muted">Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Info Modal Chapter -->
+    <div class="modal fade" id="infoModalChapter" tabindex="-1" aria-labelledby="infoModalChapterLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom bg-light">
+                    <h5 class="modal-title fw-bold text-primary" id="infoModalChapterLabel"><i
+                            class="bi bi-info-circle me-2"></i>Sure Benzerlik Ortalaması</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="mb-0 lh-lg" style="color: var(--text-main);">Seçilen suredeki tüm ayetlerin, farklı
+                        çevirmenler arasındaki benzerlik skorlarının genel ortalamasıdır. Çevirmenlerin o sure üzerinde
+                        anlamsal olarak ne kadar mutabık kaldığını gösterir.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal Translation -->
+    <div class="modal fade" id="infoModalTranslation" tabindex="-1" aria-labelledby="infoModalTranslationLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom bg-light">
+                    <h5 class="modal-title fw-bold text-success" id="infoModalTranslationLabel"><i
+                            class="bi bi-info-circle me-2"></i>Çeviri Benzerlik Ortalaması</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="mb-0 lh-lg" style="color: var(--text-main);">Seçilen iki çevirmenin, Kuran'ın tamamı (veya
+                        seçili algoritmalar) üzerindeki genel anlamsal ve yapısal benzerlik oranıdır.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal Radar -->
+    <div class="modal fade" id="infoModalRadar" tabindex="-1" aria-labelledby="infoModalRadarLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom bg-light">
+                    <h5 class="modal-title fw-bold text-primary" id="infoModalRadarLabel"><i
+                            class="bi bi-info-circle me-2"></i>Makro Kıyas Radarı</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="mb-0 lh-lg" style="color: var(--text-main);">Bu grafik, seçilen iki çevirmenin Kur'an
+                        genelinde anlamsal (BERT), dizimsel (Cosine) ve kelime dağarcığı (Levenshtein) açısından
+                        ortalama benzerlik oranlarını gösterir. Şeklin daralması, çevirmenlerin ihtilafının
+                        (anlaşmazlığının) arttığına işaret eder.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side-by-Side Comparison Offcanvas Modal -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="compareOffcanvas" aria-labelledby="compareOffcanvasLabel"
+        style="width: 520px; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(15px); border-left: none; border-radius: 20px 0 0 20px; box-shadow: -10px 0 40px rgba(0,0,0,0.1) !important;">
+        <div class="offcanvas-header border-bottom py-3 px-4" style="background: rgba(248, 249, 250, 0.5);">
+            <h5 class="offcanvas-title fw-bold text-primary" id="compareOffcanvasLabel" style="font-family: 'Inter', sans-serif; font-size: 1.25rem;">
+                <i class="bi bi-layout-split me-2"></i>Ayet Karşılaştırması
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+        </div>
+        <div class="offcanvas-body p-4" style="font-family: 'Inter', sans-serif;">
+            <!-- Score Badge Container -->
+            <div class="d-flex align-items-center justify-content-between p-3 mb-4 rounded-4 shadow-sm border border-light" id="modal-algo-info" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);">
+                <div>
+                    <small class="text-success fw-bold text-uppercase tracking-wider d-block mb-1" style="font-size: 0.75rem;"><i class="bi bi-cpu me-1"></i>Algoritma</small>
+                    <span id="modal-score-type" class="fw-semibold text-dark" style="font-size: 0.95rem;">...</span>
+                </div>
+                <div class="text-end">
+                    <small class="text-success fw-bold text-uppercase tracking-wider d-block mb-1" style="font-size: 0.75rem;">Benzerlik Skoru</small>
+                    <span id="modal-score" class="badge bg-success px-3 py-2 fs-6 rounded-3 shadow-sm">%0.00</span>
+                </div>
+            </div>
+
+            <!-- Card 1 -->
+            <div class="card border-0 rounded-4 shadow-sm mb-3" style="background: #F8FAFC; border-left: 5px solid #3B82F6 !important;">
+                <div class="card-header py-2 px-3 bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <span class="badge bg-blue text-white rounded-pill px-3 py-1.5 fw-semibold" id="modal-title-1" style="font-size: 0.8rem; background-color: #3B82F6;">Çeviri 1</span>
+                    <small class="text-muted"><i class="bi bi-person"></i> <span id="modal-author-1">...</span></small>
+                </div>
+                <div class="card-body px-3 pb-3 pt-1">
+                    <p class="card-text fs-6 lh-lg text-dark fw-medium" id="modal-content-1" style="color: #1E293B !important;">İçerik 1</p>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="d-flex align-items-center justify-content-center my-3">
+                <span class="badge bg-white text-muted border px-3 py-2 rounded-pill shadow-xs" style="font-size: 0.8rem;">
+                    <i class="bi bi-arrow-down-up me-1 text-primary"></i> Karşılaştırılan Metinler
+                </span>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card border-0 rounded-4 shadow-sm" style="background: #FFFDF9; border-left: 5px solid #EAB308 !important;">
+                <div class="card-header py-2 px-3 bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 fw-semibold" id="modal-title-2" style="font-size: 0.8rem; background-color: #EAB308 !important;">Çeviri 2</span>
+                    <small class="text-muted"><i class="bi bi-person"></i> <span id="modal-author-2">...</span></small>
+                </div>
+                <div class="card-body px-3 pb-3 pt-1">
+                    <p class="card-text fs-6 lh-lg text-dark fw-medium" id="modal-content-2" style="color: #1E293B !important;">İçerik 2</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // --- SPA NAVIGATION ROUTING ---
+        const views = {
+            'nav-overview': document.getElementById('view-overview'),
+            'nav-compare': document.getElementById('view-compare'),
+            'nav-repeats': document.getElementById('view-repeats'),
+            'nav-dictionary': document.getElementById('view-dictionary'),
+            'view-datatable': document.getElementById('view-datatable')
+        };
+        const navLinks = document.querySelectorAll('.nav-link[id^="nav-"]');
+
+        // Collapsible Sidebar toggle logic
+        document.getElementById('sidebar-header-toggle').addEventListener('click', function () {
+            if (window.innerWidth >= 992) {
+                document.body.classList.toggle('sidebar-collapsed');
+            } else {
+                document.getElementById('sidebar').classList.toggle('active');
+            }
+        });
+
+        async function fetchTranslatorStats() {
+            const tbody = document.getElementById('translator-stats-tbody');
+            try {
+                const res = await fetch('/api/all_translator_stats');
+                const data = await res.json();
+                if (data && data.length > 0 && !data.error) {
+                    tbody.innerHTML = '';
+                    data.forEach(item => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="fw-bold">${item.author}</td>
+                                <td>${item.vocab.toLocaleString()}</td>
+                                <td>%${item.density.toFixed(2)}</td>
+                                <td>${item.avg_verse_len.toFixed(2)}</td>
+                                <td><span class="badge ${item.archaic > 5 ? 'bg-danger' : (item.archaic > 2 ? 'bg-warning' : 'bg-success')}">%${item.archaic.toFixed(2)}</span></td>
+                            </tr>
+                        `;
+                    });
+                    
+                    // Reinitialize tooltips
+                    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                    tooltipTriggerList.map(function (tooltipTriggerEl) {
+                        var tooltipInstance = bootstrap.Tooltip.getInstance(tooltipTriggerEl);
+                        if (tooltipInstance) {
+                            tooltipInstance.dispose();
+                        }
+                        return new bootstrap.Tooltip(tooltipTriggerEl);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Veri bulunamadı.</td></tr>';
+                }
+            } catch(e) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Hata oluştu.</td></tr>';
+            }
+        }
+
+        let repeatsInitialized = false;
+
+        function switchView(viewId) {
+            Object.values(views).forEach(v => { if (v) v.style.display = 'none'; });
+            navLinks.forEach(l => l.classList.remove('active'));
+
+            let pageTitle = "Genel Bakış ve Veri Keşfi";
+            let pageSubtitle = "Veri analizi ve benzerlik skorları";
+
+            if (views[viewId]) {
+                views[viewId].style.display = 'block';
+                const link = document.getElementById(viewId);
+                if (link) {
+                    link.classList.add('active');
+                    if (viewId === 'nav-overview') {
+                        pageTitle = "Genel Bakış ve Veri Keşfi";
+                        pageSubtitle = "Veri analizi ve benzerlik skorları";
+                    } else if (viewId === 'nav-compare') {
+                        pageTitle = "Çeviri Kıyaslama";
+                        pageSubtitle = "Akademik Analiz ve İhtilaf Noktaları";
+                    } else if (viewId === 'nav-repeats') {
+                        pageTitle = "Tekrar Eden Ayetler (INTRA Analizi)";
+                        pageSubtitle = "Sure içi tekrarlayan ayet blokları";
+                    } else if (viewId === 'nav-dictionary') {
+                        pageTitle = "Çevirmen İstatistikleri";
+                        pageSubtitle = "Mütercimlerin dil kullanım ve kelime çeşitliliği analizi";
+                    }
+                }
+            } else if (viewId === 'view-datatable') {
+                views['view-datatable'].style.display = 'block';
+                pageTitle = "Tüm Sonuçlar";
+                pageSubtitle = "Detaylı liste";
+            }
+            
+            const titleEl = document.getElementById('page-title');
+            const subTitleEl = document.getElementById('page-subtitle');
+            if(titleEl) titleEl.innerText = pageTitle;
+            if(subTitleEl) subTitleEl.innerText = pageSubtitle;
+
+            if (viewId === 'nav-dictionary') {
+                fetchTranslatorStats();
+            }
+
+            if (viewId === 'nav-repeats' && !repeatsInitialized) {
+                repeatsInitialized = true; 
+            }
+        }
+
+        async function initRepeatsView() {
+            try {
+                const t1 = document.getElementById('repeats-trans').value;
+                const sure_id = document.getElementById('repeats-sure').value;
+                
+                let queryParams = new URLSearchParams();
+                if (t1) queryParams.append('t1', t1);
+                if (sure_id) queryParams.append('sure_id', sure_id);
+                
+                const response = await fetch('/api/intra_repeats?' + queryParams.toString());
+                const data = await response.json();
+
+                const accordionContainer = document.getElementById('accordionRepeats');
+                accordionContainer.innerHTML = ''; // Temizle
+
+                if (data.error || Object.keys(data).length === 0) {
+                    accordionContainer.innerHTML = '<div class="alert alert-info border-0 shadow-sm"><i class="bi bi-info-circle me-2"></i>Tekrar eden ayet bloğu bulunamadı.</div>';
+                    return;
+                }
+
+                let index = 0;
+                for (const [chapter, repeats] of Object.entries(data)) {
+                    index++;
+                    const isFirst = index === 1; // İlki açık başlasın diye
+                    const accId = `collapseObj${index}`;
+
+                    let htmlList = '<ul class="list-group list-group-flush">';
+                    repeats.forEach(item => {
+                        htmlList += `
+                            <li class="list-group-item px-0 py-3 border-bottom border-light">
+                                <div class="d-flex w-100 justify-content-between mb-2">
+                                    <h6 class="mb-1 text-primary fw-bold"><i class="bi bi-record-circle me-2"></i>Ayet ${item.pnum1} & Ayet ${item.pnum2}</h6>
+                                    <span class="badge" style="background-color: var(--highlight);">${(item.score * 100).toFixed(1)}% Benzerlik</span>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="p-3 bg-light rounded text-muted shadow-sm h-100" style="border-right: 3px solid var(--accent-color);">
+                                            <p class="mb-0 lh-lg">${item.content1}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 bg-light rounded text-muted shadow-sm h-100" style="border-right: 3px solid var(--highlight);">
+                                            <p class="mb-0 lh-lg">${item.content2}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        `;
+                    });
+                    htmlList += '</ul>';
+
+                    const accordionItem = `
+                      <div class="accordion-item border border-light shadow-sm mb-3" style="border-radius: 10px; overflow: hidden;">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button ${!isFirst ? 'collapsed' : ''} fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#${accId}" aria-expanded="${isFirst}" style="background-color: #fdfbf6; color: var(--text-main);">
+                            <span class="me-auto">${chapter}</span>
+                            <span class="badge rounded-pill ms-2" style="background-color: var(--accent-color);">${repeats.length} Adet Tekrar Bloğu Bulundu</span>
+                          </button>
+                        </h2>
+                        <div id="${accId}" class="accordion-collapse collapse ${isFirst ? 'show' : ''}" data-bs-parent="#accordionRepeats">
+                          <div class="accordion-body bg-white">
+                            ${htmlList}
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                    accordionContainer.innerHTML += accordionItem;
+                }
+                repeatsInitialized = true;
+            } catch (e) {
+                document.getElementById('accordionRepeats').innerHTML = '<div class="alert alert-danger">Veriler yüklenirken bir hata oluştu.</div>';
+            }
+        }
+
+
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchView(e.currentTarget.id);
+            });
+        });
+
+        document.getElementById('btn-view-all').addEventListener('click', (e) => {
+            e.preventDefault();
+            switchView('view-datatable');
+            fetchFullResults();
+        });
+
+        document.getElementById('btn-back-overview').addEventListener('click', (e) => {
+            e.preventDefault();
+            switchView('nav-overview');
+        });
+
+        let radarChartInstance = null;
+        document.getElementById('btn-compare-run').addEventListener('click', async () => {
+            const t1 = document.getElementById('compare-trans-1').value;
+            const t2 = document.getElementById('compare-trans-2').value;
+
+            if (!t1 || !t2) {
+                alert("Lütfen karşılaştırma için iki çevirmen seçiniz.");
+                return;
+            }
+            if (t1 === t2) {
+                alert("Lütfen birbirinden farklı iki çevirmen seçiniz.");
+                return;
+            }
+
+            document.getElementById('compare-results-area').style.display = 'flex';
+            const divergenceContainer = document.getElementById('divergence-list');
+            divergenceContainer.innerHTML = '<li class="list-group-item text-center p-4"><div class="spinner-border text-primary"></div></li>';
+
+            try {
+                // 1) Fetch Radar Data
+                const resRadar = await fetch(`/api/compare_radar?t1=${t1}&t2=${t2}`);
+                const dataRadar = await resRadar.json();
+
+                if (radarChartInstance) {
+                    radarChartInstance.destroy();
+                }
+
+                const ctx = document.getElementById('radarChart').getContext('2d');
+                radarChartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Anlam (BERT)', 'Dizim (Cosine)', 'Dağarcık (Levenshtein)'],
+                        datasets: [{
+                            label: 'Ortalama Benzerlik Skoru',
+                            data: [dataRadar.BERT || 0, dataRadar.Cosine || 0, dataRadar.Levenshtein || 0],
+                            backgroundColor: 'rgba(6, 95, 70, 0.25)', // Premium green accent with higher opacity
+                            borderColor: '#065F46', // Primary accent color
+                            borderWidth: 4, // Thicker line
+                            pointBackgroundColor: '#d4af37', // Gold highlight color
+                            pointBorderColor: '#fff',
+                            pointRadius: 6, // Larger point radius
+                            pointHoverRadius: 8,
+                            pointBorderWidth: 2,
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#d4af37'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.9)', // slate-900 with opacity
+                                titleFont: { size: 14, family: "'Inter', sans-serif", weight: 'bold' },
+                                bodyFont: { size: 13, family: "'Inter', sans-serif" },
+                                padding: 12,
+                                cornerRadius: 10,
+                                displayColors: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        return ` ${context.dataset.label}: %${(context.parsed.r * 100).toFixed(1)}`;
+                                    }
+                                }
+                            },
+                            legend: {
+                                labels: {
+                                    font: { size: 13, family: "'Inter', sans-serif", weight: '500' },
+                                    color: '#1e293b'
+                                }
+                            }
+                        },
+                        scales: {
+                            r: {
+                                pointLabels: {
+                                    font: {
+                                        size: 14,
+                                        family: "'Inter', sans-serif",
+                                        weight: 'bold'
+                                    },
+                                    color: '#1e293b' // Higher contrast dark color
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.08)' // Clear contrast grid lines
+                                },
+                                angleLines: { 
+                                    display: true,
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                },
+                                ticks: {
+                                    backdropColor: 'transparent',
+                                    color: '#475569',
+                                    font: { size: 11, family: "'Inter', sans-serif" },
+                                    callback: function(value) {
+                                        return '%' + (value * 100);
+                                    }
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 1
+                            }
+                        }
+                    }
+                });
+
+                // 2) Fetch Divergence Data
+                const algo = document.getElementById('compare-algo').value;
+                const resDiv = await fetch(`/api/compare_divergence?t1=${t1}&t2=${t2}&algo=${algo}`);
+                const dataDiv = await resDiv.json();
+
+                divergenceContainer.innerHTML = '';
+                if (dataDiv.error || dataDiv.length === 0) {
+                    divergenceContainer.innerHTML = '<li class="list-group-item text-center p-4">İhtilaf kaydı bulunamadı.</li>';
+                    return;
+                }
+
+                dataDiv.forEach((item, idx) => {
+                    divergenceContainer.innerHTML += `
+                        <li class="list-group-item py-3 px-3 border-0 border-bottom list-group-item-action cursor-pointer">
+                            <div class="d-flex w-100 justify-content-between mb-2">
+                                <h6 class="mb-1 text-primary fw-bold">
+                                    <span class="badge bg-secondary me-1">#${idx + 1}</span>
+                                    ${item.chapter_name}: ${item.pnum}
+                                </h6>
+                                <span class="badge" style="background-color: #dc3545;">%${(item.score * 100).toFixed(1)} Uyumsuz</span>
+                            </div>
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-6">
+                                    <div class="p-2 border rounded shadow-sm bg-light" style="border-left: 3px solid var(--accent-color)!important;">
+                                        <small class="fw-bold d-block text-muted mb-1">${item.author1}</small>
+                                        <p class="mb-0 small">${item.content1}</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-2 border rounded shadow-sm bg-light" style="border-left: 3px solid var(--highlight)!important;">
+                                        <small class="fw-bold d-block text-muted mb-1">${item.author2}</small>
+                                        <p class="mb-0 small">${item.content2}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-muted mt-2 text-end" style="font-size: 0.75rem;">
+                                Algoritma: ${item.score_type}
+                            </div>
+                        </li>
+                    `;
+                });
+
+            } catch (err) {
+                console.error("Compare fetch error:", err);
+                divergenceContainer.innerHTML = '<li class="list-group-item text-center p-4 text-danger">Veri alınamadı.</li>';
+            }
+        });
+
+
+        // --- UI HELPERS ---
+        function setSpinner(show, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            if (show) {
+                if (!container.dataset.originalHTML) {
+                    container.dataset.originalHTML = container.innerHTML;
+                }
+                container.innerHTML = `<div class="w-100 h-100 d-flex flex-column justify-content-center align-items-center text-center p-4">
+                    <div class="spinner-grow text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+                    <h5 class="fw-bold text-secondary">Bağlantılar Kuruluyor...</h5>
+                    <p class="text-muted small">Veriler analiz ediliyor, lütfen bekleyin.</p>
+                </div>`;
+            } else {
+                if (container.dataset.originalHTML) {
+                    container.innerHTML = container.dataset.originalHTML;
+                    delete container.dataset.originalHTML;
+                }
+            }
+        }
+
+        function setStatsSpinner(show) {
+            const chap = document.getElementById('stat-chapter-avg');
+            const trans = document.getElementById('stat-translation-avg');
+            if (show) {
+                chap.innerHTML = `<span class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>`;
+                trans.innerHTML = `<span class="spinner-border spinner-border-sm text-success" role="status" aria-hidden="true"></span>`;
+            }
+        }
+
+        // --- API INTEGRATION ---
+        async function fetchFilters() {
+            try {
+                const res = await fetch('/api/filters');
+                const data = await res.json();
+
+                if (data.works) {
+                    const workSelect = document.getElementById('work-select');
+                    workSelect.innerHTML = '<option value="">Eser Seçiniz</option>';
+                    data.works.forEach(w => workSelect.innerHTML += `<option value="${w.id}">${w.name}</option>`);
+                }
+                if (data.translations) {
+                    const t1 = document.getElementById('translation-select-1');
+                    const t2 = document.getElementById('translation-select-2');
+                    t1.innerHTML = '<option value="" data-lang="">1. Çeviri Seçiniz</option>';
+                    t2.innerHTML = '<option value="" data-lang="">2. Çeviri Seçiniz</option>';
+
+                    const c1 = document.getElementById('compare-trans-1');
+                    const c2 = document.getElementById('compare-trans-2');
+
+                    c1.innerHTML = '<option value="" data-lang="">1. Çevirmeni Seç</option>';
+                    c2.innerHTML = '<option value="" data-lang="">2. Çevirmeni Seç</option>';
+                    
+                    const r_trans = document.getElementById('repeats-trans');
+                    if(r_trans) r_trans.innerHTML = '<option value="">Tümü</option>';
+
+                    data.translations.forEach(t => {
+                        const langMatch = t.name.match(/\[([A-Z]+)\]/);
+                        const lang = langMatch ? langMatch[1] : '';
+                        t1.innerHTML += `<option value="${t.id}" data-lang="${lang}">${t.name}</option>`;
+                        t2.innerHTML += `<option value="${t.id}" data-lang="${lang}">${t.name}</option>`;
+                        c1.innerHTML += `<option value="${t.id}" data-lang="${lang}">${t.name}</option>`;
+                        c2.innerHTML += `<option value="${t.id}" data-lang="${lang}">${t.name}</option>`;
+                        if(r_trans) r_trans.innerHTML += `<option value="${t.id}">${t.name}</option>`;
+                    });
+
+                    // Language Guard Event Listener
+                    function applyLangGuard(el1, el2) {
+                        el1.addEventListener('change', function () {
+                            const selectedOption = this.options[this.selectedIndex];
+                            const selectedLang = selectedOption.getAttribute('data-lang');
+
+                            Array.from(el2.options).forEach(opt => {
+                                if (!opt.value) return;
+                                const optLang = opt.getAttribute('data-lang');
+
+                                if (selectedLang && optLang && selectedLang !== optLang) {
+                                    opt.disabled = true;
+                                    opt.style.color = '#ccc';
+                                } else {
+                                    opt.disabled = false;
+                                    opt.style.color = '';
+                                }
+                            });
+                        });
+                    }
+
+                    applyLangGuard(t1, t2);
+                    applyLangGuard(t2, t1); // Two way apply
+                    applyLangGuard(c1, c2);
+                    applyLangGuard(c2, c1); // Two way apply
+                }
+                if (data.chapters) {
+                    const sureSelect = document.getElementById('sure-select');
+                    sureSelect.innerHTML = '<option value="">Sure Seçiniz</option>';
+                    const r_sure = document.getElementById('repeats-sure');
+                    if(r_sure) r_sure.innerHTML = '<option value="">Tümü</option>';
+                    
+                    data.chapters.forEach(c => {
+                        sureSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                        if(r_sure) r_sure.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                    });
+                }
+            } catch (error) {
+                console.error("Filter fetch error:", error);
+            }
+        }
+
+        // Filters replaced with badges
+        document.getElementById('filter-btn').addEventListener('click', async () => {
+            const t1 = document.getElementById('translation-select-1').value;
+            const t2 = document.getElementById('translation-select-2').value;
+
+            if (t1 && t2 && t1 === t2) {
+                alert("Karşılaştırma yapmak için lütfen iki FARKLI çeviri seçiniz.");
+                return;
+            }
+
+            setStatsSpinner(true);
+            setSpinner(true, 'network-graph');
+            document.getElementById('latest-list').innerHTML = '<li class="list-group-item text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary mb-2"></div><br/>Skorlar hesaplanıyor...</li>';
+
+            await updateTopCards();
+            await initNetworkGraph();
+
+            if (document.getElementById('view-datatable').style.display === 'block') {
+                fetchFullResults();
+            }
+        });
+
+        async function updateTopCards() {
+            try {
+                const algo = document.getElementById('algo-select').value;
+                const sureId = document.getElementById('sure-select').value;
+                const t1 = document.getElementById('translation-select-1').value;
+                const t2 = document.getElementById('translation-select-2').value;
+
+                let queryParams = new URLSearchParams();
+                if (algo) queryParams.append('algo', algo);
+                if (sureId) queryParams.append('sure_id', sureId);
+                if (t1) queryParams.append('t1', t1);
+                if (t2) queryParams.append('t2', t2);
+
+                const statsRes = await fetch('/api/stats?' + queryParams.toString());
+                const stats = await statsRes.json();
+
+                if (stats && !stats.error) {
+                    document.getElementById('stat-paragraphs').innerText = (stats.paragraphs || 0).toLocaleString();
+                    document.getElementById('stat-sentences').innerText = "-";
+                    document.getElementById('stat-similarities').innerText = (stats.similarities || 0).toLocaleString();
+                    document.getElementById('stat-classifications').innerText = "-";
+                    document.getElementById('stat-dictionary').innerText = (stats.dictionary || 0).toLocaleString();
+
+                    if (stats.unique_words !== undefined) {
+                        document.getElementById('stat-words').innerText = (stats.unique_words || 0).toLocaleString();
+                    } else {
+                        document.getElementById('stat-words').innerText = "-";
+                    }
+
+                    if (stats.controversial_chapter) {
+                        document.getElementById('stat-controversial-surah').innerText = stats.controversial_chapter.name;
+                        document.getElementById('stat-controversial-score').innerText = `%${stats.controversial_chapter.score} Benzerlik`;
+                    } else {
+                        document.getElementById('stat-controversial-surah').innerText = "Veri Yok";
+                        document.getElementById('stat-controversial-score').innerText = "-";
+                    }
+
+
+
+                    document.getElementById('stat-chapter-avg').innerText = (stats.chapter_avg !== "-" && stats.chapter_avg !== null && stats.chapter_avg !== undefined) ? `%${stats.chapter_avg.toFixed(2)}` : '-';
+                    document.getElementById('stat-translation-avg').innerText = (stats.translation_avg !== "-" && stats.translation_avg !== null && stats.translation_avg !== undefined) ? `%${stats.translation_avg.toFixed(2)}` : '-';
+                }
+                const now = new Date();
+                document.getElementById('update-date').innerText = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+                document.getElementById('update-time').innerText = now.toLocaleTimeString('tr-TR');
+            } catch (e) {
+                console.error(e);
+                document.getElementById('stat-chapter-avg').innerText = '-';
+                document.getElementById('stat-translation-avg').innerText = '-';
+            }
+        }
+
+        // Removed updateTopScores entirely as it's merged with initNetworkGraph
+
+        async function fetchFullResults() {
+            const tbody = document.getElementById('full-results-tbody');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center">Yükleniyor...</td></tr>';
+            try {
+                const algo = document.getElementById('algo-select').value;
+                const sureId = document.getElementById('sure-select').value;
+                const t1 = document.getElementById('translation-select-1').value;
+                const t2 = document.getElementById('translation-select-2').value;
+                const th = document.getElementById('threshold-input').value;
+
+                let queryParams = new URLSearchParams();
+                if (algo) queryParams.append('algo', algo);
+                if (sureId) queryParams.append('sure_id', sureId);
+                if (t1) queryParams.append('t1', t1);
+                if (t2) queryParams.append('t2', t2);
+                if (th) queryParams.append('th', th);
+
+                const simRes = await fetch('/api/all_results?' + queryParams.toString());
+                const similarities = await simRes.json();
+                if (similarities && similarities.length > 0 && !similarities.error) {
+                    tbody.innerHTML = '';
+                    const th_val = parseFloat(th) || 0.75;
+                    similarities.forEach(s => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${s.score_type}</td>
+                                <td title="${s.content1 || 'İçerik yok'}">${s.source_item_id}</td>
+                                <td title="${s.content2 || 'İçerik yok'}">${s.target_item_id}</td>
+                                <td><span class="badge ${s.score >= 0.85 ? 'bg-success' : (s.score >= th_val ? 'bg-primary' : 'bg-secondary')}">${s.score.toFixed(3)}</span></td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Arama sonucu yok.</td></tr>';
+                }
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Hata oluştu.</td></tr>';
+            }
+        }
+
+        // --- VIS.JS NETWORK GRAPH ---
+        let network = null;
+        let currentVisData = null;
+        async function initNetworkGraph() {
+            const container = document.getElementById('network-graph');
+            if (container.dataset.originalHTML) {
+                // Remove spinner before init
+                container.innerHTML = container.dataset.originalHTML;
+                delete container.dataset.originalHTML;
+            }
+
+            try {
+                const algo = document.getElementById('algo-select').value;
+                const sureId = document.getElementById('sure-select').value;
+                const t1_el = document.getElementById('translation-select-1');
+                const t2_el = document.getElementById('translation-select-2');
+                const t1 = t1_el.value;
+                const t2 = t2_el.value;
+                const th = document.getElementById('threshold-input').value;
+
+                let queryParams = new URLSearchParams();
+                if (algo) queryParams.append('algo', algo);
+                if (sureId) queryParams.append('sure_id', sureId);
+                if (t1) queryParams.append('t1', t1);
+                if (t2) queryParams.append('t2', t2);
+                if (th) queryParams.append('th', th);
+
+                const response = await fetch('/api/network_graph?' + queryParams.toString());
+                const data = await response.json();
+                if (!data.nodes || data.error) throw new Error(data.error || "No data");
+
+                // --- Update Top Scores List ---
+                const latestList = document.getElementById('latest-list');
+                if (data.edges && data.edges.length > 0) {
+                    latestList.innerHTML = '';
+                    const th_val = parseFloat(th) || 0.75;
+
+                    // Sort edges by descending score to show top ones mapping
+                    const sortedEdges = [...data.edges].sort((a, b) => b.score - a.score);
+
+                    // Show legend dynamically
+                    const legendDiv = document.getElementById('map-legend');
+                    if (legendDiv) {
+                        legendDiv.style.display = 'block';
+                        document.getElementById('legend-t1').innerText = (t1_el.options[t1_el.selectedIndex].text !== "1. Çeviri Seçiniz") ? t1_el.options[t1_el.selectedIndex].text : "Çeviri 1";
+                        document.getElementById('legend-t2').innerText = (t2_el.options[t2_el.selectedIndex].text !== "2. Çeviri Seçiniz") ? t2_el.options[t2_el.selectedIndex].text : "Çeviri 2";
+                    }
+
+                    sortedEdges.forEach(s => {
+                        const scoreColor = s.score >= 0.85 ? 'bg-success' : (s.score >= th_val ? 'bg-primary' : 'bg-secondary');
+
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item d-flex justify-content-between align-items-center py-3 px-3 border-0 border-bottom list-group-item-action cursor-pointer';
+                        li.style.cursor = 'pointer';
+                        li.innerHTML = `
+                            <div style="max-width: 80%;">
+                                <h6 class="mb-1 small fw-bold text-primary"><i class="bi bi-box-arrow-right me-1"></i>${s.source_label}</h6>
+                                <h6 class="mb-0 small fw-bold text-success"><i class="bi bi-box-arrow-in-right me-1"></i>${s.target_label}</h6>
+                                <small class="text-muted mt-1 d-inline-block w-100"><i class="bi bi-cpu"></i> ${s.score_type}</small>
+                            </div>
+                            <span class="badge ${scoreColor} rounded-pill fs-6">${s.score.toFixed(3)}</span>
+                        `;
+
+                        li.addEventListener('click', () => {
+                            if (network) {
+                                network.focus(s.from, { scale: 1.2, animation: { duration: 1000, easingFunction: 'easeInOutQuad' } });
+                                network.setSelection({ nodes: [s.from, s.to], edges: [] });
+                            }
+                        });
+
+                        latestList.appendChild(li);
+                    });
+                } else {
+                    document.getElementById('map-legend').style.display = 'none';
+                    latestList.innerHTML = '<li class="list-group-item text-center py-5 text-muted"><i class="bi bi-inboxes mb-2 fs-2 d-block"></i>Kriterlere uygun benzerlik bulunamadı.</li>';
+                }
+
+                currentVisData = {
+                    nodes: new vis.DataSet(data.nodes),
+                    edges: new vis.DataSet(data.edges)
+                };
+
+                const options = {
+                    nodes: {
+                        shape: 'dot',
+                        size: 16,
+                        font: { size: 12, color: '#2b2d42', face: 'Inter' },
+                        borderWidth: 2,
+                        shadow: true,
+                        title: undefined // dynamically handled
+                    },
+                    edges: {
+                        color: { inherit: 'from' },
+                        smooth: { type: 'continuous' },
+                        shadow: true
+                        // value is used for thickness automatically
+                    },
+                    physics: {
+                        solver: 'barnesHut',
+                        barnesHut: {
+                            gravitationalConstant: -4000,
+                            centralGravity: 0.3,
+                            springLength: 120,
+                            springConstant: 0.04,
+                            damping: 0.09,
+                            avoidOverlap: 0.1
+                        },
+                        maxVelocity: 50,
+                        timestep: 0.35,
+                        stabilization: { iterations: 200 }
+                    },
+                    interaction: {
+                        hover: true,
+                        tooltipDelay: 100
+                    },
+                    groups: {
+                        1: { color: { background: '#3B82F6', border: '#2563EB' } },
+                        2: { color: { background: '#EAB308', border: '#CA8A04' } }
+                    }
+                };
+
+                if (network) network.destroy();
+                network = new vis.Network(container, currentVisData, options);
+
+                // Re-apply 2D/3D state
+                if (document.getElementById('btn-2d').classList.contains('active')) {
+                    network.setOptions({ physics: { solver: 'repulsion', repulsion: { nodeDistance: 150 } } });
+                }
+
+                // Modal Setup Map Click Events
+                network.on('click', function (properties) {
+                    let clickedEdgeId = null;
+                    if (properties.edges.length > 0) {
+                        clickedEdgeId = properties.edges[0];
+                    }
+
+                    if (clickedEdgeId) {
+                        const edgeData = currentVisData.edges.get(clickedEdgeId);
+                        if (edgeData) {
+                            document.getElementById('modal-score').innerText = edgeData.score.toFixed(3);
+                            document.getElementById('modal-score-type').innerText = edgeData.score_type;
+                            document.getElementById('modal-title-1').innerText = edgeData.trans1 || "Çeviri 1";
+                            document.getElementById('modal-author-1').innerText = edgeData.trans1 || "Çevirmen 1";
+                            document.getElementById('modal-content-1').innerText = edgeData.content1 || "İçerik bulunamadı.";
+                            document.getElementById('modal-title-2').innerText = edgeData.trans2 || "Çeviri 2";
+                            document.getElementById('modal-author-2').innerText = edgeData.trans2 || "Çevirmen 2";
+                            document.getElementById('modal-content-2').innerText = edgeData.content2 || "İçerik bulunamadı.";
+
+                            let compareModal = new bootstrap.Offcanvas(document.getElementById('compareOffcanvas'));
+                            compareModal.show();
+                        }
+                    } else if (properties.nodes.length > 0) {
+                        // A standalone node is clicked without edges selected. We can just focus.
+                        network.focus(properties.nodes[0], { scale: 1.2, animation: true });
+                    }
+                });
+
+            } catch (error) {
+                console.error("Grafik yükleme hatası:", error);
+                document.getElementById('network-graph').innerHTML = `<div class="text-center p-5 text-danger"><i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i><p>Grafik yüklenemedi.</p></div>`;
+            }
+        }
+
+        // 2D / 3D Toggle Handlers
+        document.getElementById('btn-2d').addEventListener('click', function () {
+            // Set 2D active
+            this.classList.remove('btn-outline-dark');
+            this.classList.add('btn-dark', 'active');
+            
+            // Set 3D passive
+            const btn3d = document.getElementById('btn-3d');
+            btn3d.classList.remove('btn-dark', 'active');
+            btn3d.classList.add('btn-outline-dark');
+            
+            if (network) {
+                network.setOptions({ physics: { solver: 'repulsion', repulsion: { nodeDistance: 150 } } });
+            }
+        });
+
+        document.getElementById('btn-3d').addEventListener('click', function () {
+            // Set 3D active
+            this.classList.remove('btn-outline-dark');
+            this.classList.add('btn-dark', 'active');
+            
+            // Set 2D passive
+            const btn2d = document.getElementById('btn-2d');
+            btn2d.classList.remove('btn-dark', 'active');
+            btn2d.classList.add('btn-outline-dark');
+            
+            if (network) {
+                network.setOptions({ physics: { solver: 'forceAtlas2Based' } });
+            }
+        });
+
+        // --- INITIALIZATION ---
+        fetchFilters();
+        updateTopCards(); // Get total DB stats initially
+        // Empty state for map
+        const networkGraphEl = document.getElementById('network-graph');
+        networkGraphEl.innerHTML = `
+            <div class="text-center p-5 d-flex flex-column justify-content-center h-100">
+                <i class="bi bi-diagram-3 text-muted mb-3" style="font-size: 4rem;"></i>
+                <h5 class="text-muted">Ağ Haritası</h5>
+                <p class="text-secondary">Lütfen analiz yapmak için çeviri ve/veya sure seçip "Çalıştır" butonuna basınız.</p>
+            </div>
+        `;
+        networkGraphEl.dataset.originalHTML = networkGraphEl.innerHTML;
+
+        // Fullscreen Toggle
+        document.getElementById('btn-fullscreen').addEventListener('click', function () {
+            const vizContainer = document.getElementById('viz-wrapper');
+            if (!document.fullscreenElement) {
+                vizContainer.requestFullscreen().catch(err => {
+                    console.error("Error attempting to enable fullscreen:", err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // Export Actions
+        document.getElementById('btn-export-png').addEventListener('click', function () {
+            if (!network) return alert('Grafik henüz oluşturulmadı.');
+
+            const networkCanvas = document.querySelector('#network-graph canvas');
+            if (networkCanvas) {
+                const tempCanvas = document.createElement('canvas');
+                const ctx = tempCanvas.getContext('2d');
+
+                tempCanvas.width = networkCanvas.width;
+                tempCanvas.height = networkCanvas.height;
+
+                // Beyaz arka plan
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+                // Orijinal haritayı temp canvas'a çiz
+                ctx.drawImage(networkCanvas, 0, 0);
+
+                const link = document.createElement('a');
+                link.download = 'network-graph.png';
+                link.href = tempCanvas.toDataURL('image/png');
+                link.click();
+            }
+        });
+
+        document.getElementById('btn-export-csv').addEventListener('click', function () {
+            if (!currentVisData || !currentVisData.edges) {
+                return alert('Grafik verisi henüz yüklenmedi.');
+            }
+
+            const edges = currentVisData.edges.get();
+            if (edges.length === 0) {
+                return alert('Dışa aktarılacak veri bulunamadı.');
+            }
+
+            // Create CSV content with BOM for Excel UTF-8 parsing
+            let csvContent = "\uFEFFAlgoritma Tipi,Skor,Sure (Kaynak),Sure (Hedef),Ceviri 1,Icerik 1,Ceviri 2,Icerik 2\n";
+
+            edges.forEach(e => {
+                const row = [
+                    e.score_type || 'Bilinmiyor',
+                    (e.score || 0).toFixed(3).replace('.', ','),
+                    e.source_label || '',
+                    e.target_label || '',
+                    e.trans1 || '',
+                    (e.content1 || '').replace(/"/g, '""').replace(/\n/g, ' '),
+                    e.trans2 || '',
+                    (e.content2 || '').replace(/"/g, '""').replace(/\n/g, ' ')
+                ];
+                csvContent += '"' + row.join('","') + '"\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'metin_analizi_oruntu_sonuclari.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // HTML2PDF - PDF Olarak İndir (Çeviri Kıyaslama Akademik Analizi)
+
+
+        document.getElementById('threshold-input').addEventListener('change', function () {
+            var val = parseFloat(this.value);
+            if (isNaN(val) || val < 0.5) {
+                this.value = "0.50";
+            } else if (val > 1.0) {
+                this.value = "1.00";
+            } else {
+                this.value = val.toFixed(2);
+            }
+        });
+
+
+
+
+        // Tüm İhtilaf Sonuçlarını Gör Butonu
+        document.getElementById('btn-view-all-divergence').addEventListener('click', async function () {
+            const t1 = document.getElementById('compare-trans-1').value;
+            const t2 = document.getElementById('compare-trans-2').value;
+            if (!t1 || !t2) return;
+            const algo = document.getElementById('compare-algo').value;
+
+            // Switch views
+            document.getElementById('view-compare').style.display = 'none';
+            document.getElementById('view-all-divergence').style.display = 'block';
+            window.scrollTo(0, 0);
+
+            const allDivergenceList = document.getElementById('all-divergence-list');
+            allDivergenceList.innerHTML = '<li class="list-group-item text-center py-5 text-muted"><div class="spinner-border text-primary mb-3" role="status"></div><p>Tüm ihtilaf kayıtları yükleniyor...</p></li>';
+
+            try {
+                const res = await fetch(`/api/compare_divergence?t1=${t1}&t2=${t2}&algo=${algo}&limit=0`);
+                const data = await res.json();
+
+                allDivergenceList.innerHTML = '';
+                if (data.error || data.length === 0) {
+                    allDivergenceList.innerHTML = '<li class="list-group-item text-center p-4">İhtilaf kaydı bulunamadı.</li>';
+                    return;
+                }
+
+                let currentIndex = 0;
+                const CHUNK_SIZE = 50;
+                
+                function renderChunk() {
+                    const chunk = data.slice(currentIndex, currentIndex + CHUNK_SIZE);
+                    if(chunk.length === 0) return;
+                    
+                    let htmlContent = '';
+                    chunk.forEach((item, i) => {
+                        const idx = currentIndex + i;
+                        htmlContent += `
+                            <li class="list-group-item py-3 px-3 border-0 border-bottom list-group-item-action cursor-pointer">
+                                <div class="d-flex w-100 justify-content-between mb-2">
+                                    <h6 class="mb-1 text-primary fw-bold">
+                                        <span class="badge bg-secondary me-1">#${idx + 1}</span>
+                                        ${item.chapter_name}: ${item.pnum}
+                                    </h6>
+                                    <span class="badge" style="background-color: #dc3545;">%${(item.score * 100).toFixed(1)} Uyumsuz</span>
+                                </div>
+                                <div class="row g-2 mt-2">
+                                    <div class="col-md-6">
+                                        <div class="p-2 border rounded shadow-sm bg-light" style="border-left: 3px solid var(--accent-color)!important;">
+                                            <small class="fw-bold d-block text-muted mb-1">${item.author1}</small>
+                                            <p class="mb-0 small">${item.content1}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-2 border rounded shadow-sm bg-light" style="border-left: 3px solid var(--highlight)!important;">
+                                            <small class="fw-bold d-block text-muted mb-1">${item.author2}</small>
+                                            <p class="mb-0 small">${item.content2}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-muted mt-2 text-end" style="font-size: 0.75rem;">
+                                    Algoritma: ${item.score_type}
+                                </div>
+                            </li>
+                        `;
+                    });
+                    
+                    allDivergenceList.insertAdjacentHTML('beforeend', htmlContent);
+                    currentIndex += CHUNK_SIZE;
+                    
+                    if (currentIndex < data.length) {
+                        let loadMoreBtn = document.getElementById('btn-load-more-divergence');
+                        if (!loadMoreBtn) {
+                            allDivergenceList.parentElement.insertAdjacentHTML('beforeend', '<div class="text-center p-3"><button id="btn-load-more-divergence" class="btn btn-outline-primary btn-sm fw-bold px-4">Sonraki 50 Sonucu Yükle <i class="bi bi-arrow-down ms-1"></i></button></div>');
+                            document.getElementById('btn-load-more-divergence').addEventListener('click', renderChunk);
+                        } else {
+                            loadMoreBtn.style.display = 'inline-block';
+                        }
+                    } else {
+                        const loadMoreBtn = document.getElementById('btn-load-more-divergence');
+                        if(loadMoreBtn) loadMoreBtn.style.display = 'none';
+                    }
+                }
+                
+                renderChunk();
+            } catch (err) {
+                console.error("All Divergence load error:", err);
+                allDivergenceList.innerHTML = '<li class="list-group-item text-center py-5 text-danger">Veriler yüklenirken bir hata oluştu.</li>';
+            }
+        });
+
+        // Geri Dön Butonu (İhtilaf)
+        document.getElementById('btn-back-compare').addEventListener('click', function () {
+            document.getElementById('view-all-divergence').style.display = 'none';
+            document.getElementById('view-compare').style.display = 'block';
+            const loadMoreBtn = document.getElementById('btn-load-more-divergence');
+            if(loadMoreBtn) loadMoreBtn.remove();
+        });
+
+        // Repeats ve Dictionary filter butonları
+        document.getElementById('btn-repeats-run').addEventListener('click', function() {
+            document.getElementById('accordionRepeats').innerHTML = '<div class="text-center p-5 text-muted"><div class="spinner-border text-primary mb-3" role="status"></div><p>Tekrarlar analiz ediliyor...</p></div>';
+            initRepeatsView();
+        });
+
+
+
+        // Initialize tooltips on load
+        document.addEventListener('DOMContentLoaded', function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+
+        // Dynamic Surah badging
+        document.getElementById('sure-select').addEventListener('change', async function () {
+            const sureId = this.value;
+            const badgeContainer = document.getElementById('surah-info-badges');
+
+            if (!sureId) {
+                badgeContainer.innerHTML = '';
+                return;
+            }
+
+            badgeContainer.innerHTML = '<div class="spinner-border spinner-border-sm text-secondary" role="status"></div>';
+
+            try {
+                const res = await fetch('/api/surah_info?sure_id=' + sureId);
+                const data = await res.json();
+
+                let html = '';
+                if (data.origin) {
+                    html += `<span class="badge bg-secondary px-2 py-1 shadow-sm"><i class="bi bi-geo-alt-fill me-1"></i>${data.origin}</span>`;
+                }
+
+                if (!data.origin) {
+                    badgeContainer.innerHTML = '';
+                } else {
+                    badgeContainer.innerHTML = html;
+                }
+            } catch (e) {
+                console.error("Surah info fetch error:", e);
+                badgeContainer.innerHTML = '';
+            }
+        });
+
+        console.log("Dashboard Başlatıldı. Filtre Bekleniyor...");
+    </script>
+</body>
+
+</html>

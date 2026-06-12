@@ -1,0 +1,11 @@
+spacy
+tqdm
+textstat
+vaderSentiment
+textblob
+sentence-transformers
+torch
+pandas
+sqlite3
+nltk
+requests
